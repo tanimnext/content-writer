@@ -1,0 +1,7 @@
+<!-- Simple robot icon as SVG favicon -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <circle cx="50" cy="50" r="45" fill="#2563eb"/>
+  <rect x="30" y="35" width="15" height="15" fill="white" rx="3"/>
+  <rect x="55" y="35" width="15" height="15" fill="white" rx="3"/>
+  <rect x="35" y="60" width="30" height="8" fill="white" rx="4"/>
+</svg>

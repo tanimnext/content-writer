@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Ez Writer - AI Article Generator{% endblock %}</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#3b82f6',
+                        secondary: '#8b5cf6',
+                        dark: {
+                            100: '#1e293b',
+                            200: '#0f172a',
+                            300: '#020617',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-slate-900 text-gray-100">
+    <!-- Top Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-lg border-b border-white/10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <!-- Logo/Brand -->
+                <a href="{{ url_for('index') }}" class="flex items-center gap-3 hover:opacity-80 transition-opacity duration-200">
+                    <div class="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg">
+                        <i class="bi bi-robot text-xl text-white"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-lg font-bold text-white">Ez Writer</h1>
+                        <p class="text-xs text-gray-400">AI-Powered Article Generator</p>
+                    </div>
+                </a>
+
+                <!-- Navigation Links -->
+                <div class="hidden md:flex items-center gap-2">
+                    <a href="{{ url_for('index') }}" 
+                       class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 {% if request.endpoint == 'index' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+                        <i class="bi bi-house-door mr-2"></i>Home
+                    </a>
+                    
+                    <!-- Dropdown Menu for Article Generators -->
+                    <div class="relative group">
+                        <button class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 {% if request.endpoint in ['product_roundup_page', 'info_article_page', 'comparison_page', 'buying_guide_page', 'product_review_page', 'qa_article_page', 'listicle_page'] %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %} flex items-center gap-1">
+                            <i class="bi bi-magic mr-2"></i>All Article Generators
+                            <i class="bi bi-chevron-down text-xs"></i>
+                        </button>
+                        <div class="absolute top-full left-0 mt-2 w-56 bg-slate-800 border border-white/10 rounded-xl shadow-2xl opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
+                            <div class="py-2">
+                                <a href="{{ url_for('product_roundup_page') }}" 
+                                   class="flex items-center px-4 py-2.5 text-sm font-medium transition-all duration-200 {% if request.endpoint == 'product_roundup_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+                                    <i class="bi bi-journal-text mr-3 text-blue-400"></i>Product Roundup
+                                </a>
+                                <a href="{{ url_for('info_article_page') }}" 
+                                   class="flex items-center px-4 py-2.5 text-sm font-medium transition-all duration-200 {% if request.endpoint == 'info_article_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+                                    <i class="bi bi-newspaper mr-3 text-green-400"></i>Info Article
+                                </a>
+                                <a href="{{ url_for('qa_article_page') }}" 
+                                   class="flex items-center px-4 py-2.5 text-sm font-medium transition-all duration-200 {% if request.endpoint == 'qa_article_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+                                    <i class="bi bi-question-circle mr-3 text-teal-400"></i>QA Article
+                                </a>
+                                <a href="{{ url_for('comparison_page') }}" 
+                                   class="flex items-center px-4 py-2.5 text-sm font-medium transition-all duration-200 {% if request.endpoint == 'comparison_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+                                    <i class="bi bi-arrow-left-right mr-3 text-purple-400"></i>Comparison
+                                </a>
+                                <a href="{{ url_for('buying_guide_page') }}" 
+                                   class="flex items-center px-4 py-2.5 text-sm font-medium transition-all duration-200 {% if request.endpoint == 'buying_guide_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+                                    <i class="bi bi-cart-check mr-3 text-orange-400"></i>Buying Guide
+                                </a>
+                                <a href="{{ url_for('product_review_page') }}" 
+                                   class="flex items-center px-4 py-2.5 text-sm font-medium transition-all duration-200 {% if request.endpoint == 'product_review_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+                                    <i class="bi bi-star-fill mr-3 text-yellow-400"></i>Product Review
+                                </a>
+                                <a href="{{ url_for('listicle_page') }}" 
+                                   class="flex items-center px-4 py-2.5 text-sm font-medium transition-all duration-200 {% if request.endpoint == 'listicle_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+                                    <i class="bi bi-list-ul mr-3 text-pink-400"></i>Listicle
+                                </a>
+                                <a href="{{ url_for('howto_article_page') }}" 
+                                   class="flex items-center px-4 py-2.5 text-sm font-medium transition-all duration-200 {% if request.endpoint == 'howto_article_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+                                    <i class="bi bi-question-circle mr-3 text-indigo-400"></i>How To Article
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a href="{{ url_for('settings_page') }}" 
+                       class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 {% if request.endpoint == 'settings_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+                        <i class="bi bi-gear mr-2"></i>Settings
+                    </a>
+                    <a href="{{ url_for('history_page') }}" 
+                       class="px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 {% if request.endpoint == 'history_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10 hover:text-white{% endif %}">
+                        <i class="bi bi-clock-history mr-2"></i>History
+                    </a>
+                    <button id="activationBtn" onclick="handleActivationClick()" 
+                            class="px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200 bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:from-green-600 hover:to-emerald-700 shadow-lg hover:shadow-xl transform hover:scale-105">
+                        <i class="bi bi-key-fill mr-2"></i><span id="activationBtnText">Activate</span>
+                    </button>
+                </div>
+
+                <!-- Mobile Menu Button -->
+                <button class="md:hidden p-2 rounded-lg text-gray-300 hover:bg-white/10" onclick="toggleMobileMenu()">
+                    <i class="bi bi-list text-2xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden border-t border-white/10">
+            <div class="px-4 py-3 space-y-1">
+                <a href="{{ url_for('index') }}" 
+                   class="block px-4 py-2 rounded-lg text-sm font-medium {% if request.endpoint == 'index' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10{% endif %}">
+                    <i class="bi bi-house-door mr-2"></i>Home
+                </a>
+                
+                <!-- Mobile Article Generators Submenu -->
+                <div>
+                    <button onclick="toggleMobileSubmenu()" 
+                            class="w-full flex items-center justify-between px-4 py-2 rounded-lg text-sm font-medium {% if request.endpoint in ['product_roundup_page', 'info_article_page', 'comparison_page', 'buying_guide_page', 'product_review_page', 'qa_article_page', 'listicle_page'] %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10{% endif %}">
+                        <span><i class="bi bi-magic mr-2"></i>All Article Generators</span>
+                        <i id="submenu-chevron" class="bi bi-chevron-down text-xs transition-transform duration-200"></i>
+                    </button>
+                    <div id="mobile-submenu" class="hidden pl-4 mt-1 space-y-1">
+                        <a href="{{ url_for('product_roundup_page') }}" 
+                           class="block px-4 py-2 rounded-lg text-sm font-medium {% if request.endpoint == 'product_roundup_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10{% endif %}">
+                            <i class="bi bi-journal-text mr-2 text-blue-400"></i>Product Roundup
+                        </a>
+                        <a href="{{ url_for('info_article_page') }}" 
+                           class="block px-4 py-2 rounded-lg text-sm font-medium {% if request.endpoint == 'info_article_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10{% endif %}">
+                            <i class="bi bi-newspaper mr-2 text-green-400"></i>Info Article
+                        </a>
+                        <a href="{{ url_for('qa_article_page') }}" 
+                           class="block px-4 py-2 rounded-lg text-sm font-medium {% if request.endpoint == 'qa_article_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10{% endif %}">
+                            <i class="bi bi-question-circle mr-2 text-teal-400"></i>QA Article
+                        </a>
+                        <a href="{{ url_for('comparison_page') }}" 
+                           class="block px-4 py-2 rounded-lg text-sm font-medium {% if request.endpoint == 'comparison_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10{% endif %}">
+                            <i class="bi bi-arrow-left-right mr-2 text-purple-400"></i>Comparison
+                        </a>
+                        <a href="{{ url_for('buying_guide_page') }}" 
+                           class="block px-4 py-2 rounded-lg text-sm font-medium {% if request.endpoint == 'buying_guide_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10{% endif %}">
+                            <i class="bi bi-cart-check mr-2 text-orange-400"></i>Buying Guide
+                        </a>
+                        <a href="{{ url_for('product_review_page') }}" 
+                           class="block px-4 py-2 rounded-lg text-sm font-medium {% if request.endpoint == 'product_review_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10{% endif %}">
+                            <i class="bi bi-star-fill mr-2 text-yellow-400"></i>Product Review
+                        </a>
+                        <a href="{{ url_for('listicle_page') }}" 
+                           class="block px-4 py-2 rounded-lg text-sm font-medium {% if request.endpoint == 'listicle_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10{% endif %}">
+                            <i class="bi bi-list-ul mr-2 text-pink-400"></i>Listicle
+                        </a>
+                        <a href="{{ url_for('howto_article_page') }}" 
+                           class="block px-4 py-2 rounded-lg text-sm font-medium {% if request.endpoint == 'howto_article_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10{% endif %}">
+                            <i class="bi bi-question-circle mr-2 text-indigo-400"></i>How To Article
+                        </a>
+                    </div>
+                </div>
+
+                <a href="{{ url_for('settings_page') }}" 
+                   class="block px-4 py-2 rounded-lg text-sm font-medium {% if request.endpoint == 'settings_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10{% endif %}">
+                    <i class="bi bi-gear mr-2"></i>Settings
+                </a>
+                <a href="{{ url_for('history_page') }}" 
+                   class="block px-4 py-2 rounded-lg text-sm font-medium {% if request.endpoint == 'history_page' %}bg-blue-600 text-white{% else %}text-gray-300 hover:bg-white/10{% endif %}">
+                    <i class="bi bi-clock-history mr-2"></i>History
+                </a>
+                <button id="activationBtnMobile" onclick="handleActivationClick()" 
+                        class="w-full text-left px-4 py-2 rounded-lg text-sm font-bold bg-gradient-to-r from-green-500 to-emerald-600 text-white hover:from-green-600 hover:to-emerald-700 shadow-lg">
+                    <i class="bi bi-key-fill mr-2"></i><span id="activationBtnTextMobile">Activate</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="pt-16">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900/95 backdrop-blur-lg border-t border-white/10 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+                <!-- Brand Section -->
+                <div class="col-span-1 md:col-span-2">
+                    <div class="flex items-center gap-3 mb-4">
+                        <div class="flex items-center justify-center w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg">
+                            <i class="bi bi-robot text-xl text-white"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold text-white">Ez Writer</h3>
+                            <p class="text-xs text-gray-400">AI-Powered Generator</p>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 text-sm mb-4">
+                        Create professional product roundup articles powered by AI. Save time and increase your affiliate revenue with automated content generation.
+                    </p>
+                    <div class="flex gap-3">
+                        <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-all duration-200">
+                            <i class="bi bi-twitter"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-all duration-200">
+                            <i class="bi bi-facebook"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-all duration-200">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 flex items-center justify-center rounded-lg bg-white/5 hover:bg-white/10 text-gray-400 hover:text-white transition-all duration-200">
+                            <i class="bi bi-github"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Quick Links -->
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Quick Links</h4>
+                    <ul class="space-y-2">
+                        <li>
+                            <a href="{{ url_for('index') }}" class="text-gray-400 hover:text-white transition-colors duration-200 text-sm flex items-center gap-2">
+                                <i class="bi bi-chevron-right text-xs"></i>Home
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('product_roundup_page') }}" class="text-gray-400 hover:text-white transition-colors duration-200 text-sm flex items-center gap-2">
+                                <i class="bi bi-chevron-right text-xs"></i>Product Roundup
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('qa_article_page') }}" class="text-gray-400 hover:text-white transition-colors duration-200 text-sm flex items-center gap-2">
+                                <i class="bi bi-chevron-right text-xs"></i>QA Articles
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('settings_page') }}" class="text-gray-400 hover:text-white transition-colors duration-200 text-sm flex items-center gap-2">
+                                <i class="bi bi-chevron-right text-xs"></i>Settings
+                            </a>
+                        </li>
+                        <li>
+                            <a href="{{ url_for('history_page') }}" class="text-gray-400 hover:text-white transition-colors duration-200 text-sm flex items-center gap-2">
+                                <i class="bi bi-chevron-right text-xs"></i>History
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- Resources -->
+                <div>
+                    <h4 class="text-white font-semibold mb-4">Resources</h4>
+                    <ul class="space-y-2">
+                        <li>
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200 text-sm flex items-center gap-2">
+                                <i class="bi bi-chevron-right text-xs"></i>Documentation
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200 text-sm flex items-center gap-2">
+                                <i class="bi bi-chevron-right text-xs"></i>API Guide
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200 text-sm flex items-center gap-2">
+                                <i class="bi bi-chevron-right text-xs"></i>Support
+                            </a>
+                        </li>
+                        <li>
+                            <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200 text-sm flex items-center gap-2">
+                                <i class="bi bi-chevron-right text-xs"></i>Privacy Policy
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Bottom Bar -->
+            <div class="pt-6 border-t border-white/10">
+                <div class="flex flex-col md:flex-row justify-between items-center gap-4">
+                    <p class="text-gray-400 text-sm">
+                        &copy; 2025 Ez Writer. All rights reserved.
+                    </p>
+                    <div class="flex items-center gap-6 text-sm">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Terms of Service</a>
+                        <span class="text-gray-600">|</span>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Privacy Policy</a>
+                        <span class="text-gray-600">|</span>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors duration-200">Contact</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Activation Modal -->
+    <div id="activationModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-800 rounded-lg shadow-xl max-w-md w-full border border-slate-700">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="flex items-center justify-center w-12 h-12 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg">
+                        <i class="bi bi-key-fill text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Activate Ez Writer</h3>
+                        <p class="text-gray-400 text-sm">Enter your activation details</p>
+                    </div>
+                </div>
+                
+                <form id="activationForm" class="space-y-4">
+                    <div>
+                        <label for="activationName" class="block text-sm font-medium text-gray-300 mb-2">Full Name</label>
+                        <input type="text" id="activationName" name="name" required
+                               class="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="activationEmail" class="block text-sm font-medium text-gray-300 mb-2">Email Address</label>
+                        <input type="email" id="activationEmail" name="email" required
+                               class="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent">
+                    </div>
+                    
+                    <div>
+                        <label for="activationKey" class="block text-sm font-medium text-gray-300 mb-2">Activation Key</label>
+                        <input type="text" id="activationKey" name="key" required maxlength="20"
+                               class="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent font-mono">
+                    </div>
+                    
+                    <div id="activationMessage" class="hidden p-3 rounded-lg text-sm"></div>
+                    
+                    <div class="flex gap-3 pt-4">
+                        <button type="button" onclick="closeActivationModal()" 
+                                class="flex-1 px-4 py-2 bg-slate-700 text-gray-300 rounded-lg hover:bg-slate-600 transition-colors duration-200">
+                            Cancel
+                        </button>
+                        <button type="submit" 
+                                class="flex-1 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 transition-all duration-200 font-medium">
+                            <i class="bi bi-check-circle mr-2"></i>Activate Now
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Activation Warning Modal -->
+    <div id="activationWarningModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-slate-800 rounded-lg shadow-xl max-w-md w-full border border-slate-700">
+            <div class="p-6">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="flex items-center justify-center w-12 h-12 bg-gradient-to-r from-orange-500 to-red-600 rounded-lg">
+                        <i class="bi bi-exclamation-triangle-fill text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-lg font-bold text-white">Activation Required</h3>
+                        <p class="text-gray-400 text-sm">Please activate to continue</p>
+                    </div>
+                </div>
+                
+                <div class="mb-6">
+                    <p class="text-gray-300 text-sm leading-relaxed">
+                        Ez Writer must be activated before you can start generating articles. 
+                        Click the <span class="font-semibold text-green-400">Activate</span> button in the navigation menu to activate your copy.
+                    </p>
+                </div>
+                
+                <div class="flex gap-3">
+                    <button type="button" onclick="closeActivationWarning()" 
+                            class="flex-1 px-4 py-2 bg-slate-700 text-gray-300 rounded-lg hover:bg-slate-600 transition-colors duration-200">
+                        Close
+                    </button>
+                    <button type="button" onclick="closeActivationWarning(); showActivationModal();" 
+                            class="flex-1 px-4 py-2 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 transition-all duration-200 font-medium">
+                        <i class="bi bi-key-fill mr-2"></i>Activate Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Global activation status
+        let isActivated = false;
+
+        // Check activation status on page load
+        async function checkActivationStatus() {
+            try {
+                const response = await fetch('/api/check_activation');
+                const result = await response.json();
+                isActivated = result.activated;
+                updateActivationUI(result);
+            } catch (error) {
+                console.error('Failed to check activation:', error);
+            }
+        }
+
+        // Update activation button text and style
+        function updateActivationUI(activationData) {
+            const btn = document.getElementById('activationBtn');
+            const btnText = document.getElementById('activationBtnText');
+            const btnMobile = document.getElementById('activationBtnMobile');
+            const btnTextMobile = document.getElementById('activationBtnTextMobile');
+            
+            if (activationData.activated) {
+                // Show activated state
+                if (btnText) btnText.textContent = 'Activated ✓';
+                if (btnTextMobile) btnTextMobile.textContent = 'Activated ✓';
+                
+                if (btn) {
+                    btn.className = 'px-4 py-2 rounded-lg text-sm font-bold transition-all duration-200 bg-gradient-to-r from-blue-500 to-purple-600 text-white cursor-default';
+                    btn.title = `Activated by ${activationData.name} on ${activationData.activated_date}`;
+                }
+                
+                if (btnMobile) {
+                    btnMobile.className = 'w-full text-left px-4 py-2 rounded-lg text-sm font-bold bg-gradient-to-r from-blue-500 to-purple-600 text-white cursor-default';
+                    btnMobile.title = `Activated by ${activationData.name} on ${activationData.activated_date}`;
+                }
+            } else {
+                // Show activate button
+                if (btnText) btnText.textContent = 'Activate';
+                if (btnTextMobile) btnTextMobile.textContent = 'Activate';
+            }
+        }
+
+        // Handle activation button click
+        function handleActivationClick() {
+            if (isActivated) {
+                // Already activated, show info
+                alert('Ez Writer is already activated!');
+            } else {
+                // Show activation modal
+                showActivationModal();
+            }
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        function toggleMobileSubmenu() {
+            const submenu = document.getElementById('mobile-submenu');
+            const chevron = document.getElementById('submenu-chevron');
+            submenu.classList.toggle('hidden');
+            chevron.classList.toggle('rotate-180');
+        }
+
+        function showActivationWarning() {
+            document.getElementById('activationWarningModal').classList.remove('hidden');
+        }
+
+        function closeActivationWarning() {
+            document.getElementById('activationWarningModal').classList.add('hidden');
+            
+            // Reset Start Generation button if it exists
+            const startBtn = document.getElementById('start-btn');
+            if (startBtn) {
+                startBtn.disabled = false;
+                const icon = startBtn.querySelector('i');
+                if (icon) {
+                    icon.className = 'bi bi-play-circle-fill text-xl';
+                }
+                // Find text node and reset it
+                for (let node of startBtn.childNodes) {
+                    if (node.nodeType === Node.TEXT_NODE && node.textContent.includes('Generating')) {
+                        node.textContent = node.textContent.replace('Generating...', 'Start Generation');
+                        break;
+                    }
+                }
+            }
+        }
+
+        function showActivationModal() {
+            document.getElementById('activationModal').classList.remove('hidden');
+            document.getElementById('activationName').focus();
+        }
+
+        function closeActivationModal() {
+            document.getElementById('activationModal').classList.add('hidden');
+            document.getElementById('activationForm').reset();
+            document.getElementById('activationMessage').classList.add('hidden');
+        }
+
+        // Check activation on page load
+        document.addEventListener('DOMContentLoaded', checkActivationStatus);
+
+        // Close modal when clicking outside
+        document.getElementById('activationModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeActivationModal();
+            }
+        });
+
+        // Close warning modal when clicking outside
+        document.getElementById('activationWarningModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeActivationWarning();
+            }
+        });
+
+        // Handle activation form submission
+        document.getElementById('activationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split mr-2"></i>Activating...';
+            submitBtn.disabled = true;
+            
+            const formData = new FormData(this);
+            const data = {
+                name: formData.get('name').trim(),
+                email: formData.get('email').trim(),
+                key: formData.get('key').trim()
+            };
+            
+            try {
+                const response = await fetch('/api/activate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                const messageDiv = document.getElementById('activationMessage');
+                
+                if (result.success) {
+                    messageDiv.className = 'p-3 rounded-lg text-sm bg-green-500/20 border border-green-500/30 text-green-400';
+                    messageDiv.innerHTML = '<i class="bi bi-check-circle mr-2"></i>' + result.message;
+                    messageDiv.classList.remove('hidden');
+                    
+                    // Close modal after 2 seconds
+                    setTimeout(() => {
+                        closeActivationModal();
+                        // Optional: Reload page or update UI to show activated state
+                        location.reload();
+                    }, 2000);
+                } else {
+                    messageDiv.className = 'p-3 rounded-lg text-sm bg-red-500/20 border border-red-500/30 text-red-400';
+                    messageDiv.innerHTML = '<i class="bi bi-exclamation-triangle mr-2"></i>' + result.message;
+                    messageDiv.classList.remove('hidden');
+                }
+            } catch (error) {
+                const messageDiv = document.getElementById('activationMessage');
+                messageDiv.className = 'p-3 rounded-lg text-sm bg-red-500/20 border border-red-500/30 text-red-400';
+                messageDiv.innerHTML = '<i class="bi bi-exclamation-triangle mr-2"></i>Network error. Please try again.';
+                messageDiv.classList.remove('hidden');
+            } finally {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+    </script>
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

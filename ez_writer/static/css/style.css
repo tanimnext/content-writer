@@ -1,0 +1,100 @@
+/* API Selection Toggle Buttons */
+.api-toggle {
+    transition: all 0.3s ease;
+    font-size: 0.95rem;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    position: relative;
+    z-index: 1;
+}
+
+.api-toggle:hover {
+    transform: scale(1.05);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.api-toggle.active {
+    font-weight: 700;
+    box-shadow: 0 4px 16px rgba(37, 99, 235, 0.5);
+}
+
+.api-section {
+    animation: fadeInSlide 0.4s ease-out;
+    position: relative;
+    z-index: 1;
+}
+
+@keyframes fadeInSlide {
+    from {
+        opacity: 0;
+        transform: translateX(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+.hidden {
+    display: none !important;
+}
+
+/* Ensure navigation stays on top */
+nav {
+    position: fixed !important;
+    z-index: 9999 !important;
+}
+
+/* Force Navigation Menu Links to Display */
+nav .hidden.md\:flex {
+    display: flex !important;
+}
+
+/* Navigation Menu Links - Force Visibility */
+nav a {
+    color: #cbd5e1 !important;
+    text-decoration: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+}
+
+nav a:hover {
+    color: #ffffff !important;
+}
+
+nav .bg-blue-600 {
+    color: #ffffff !important;
+}
+
+/* Modern Loading Spinner Animation */
+@keyframes spinner-rotate {
+    0% {
+        transform: rotate(0deg);
+    }
+    100% {
+        transform: rotate(360deg);
+    }
+}
+
+.spinner-border {
+    display: inline-block;
+    width: 1.5rem;
+    height: 1.5rem;
+    vertical-align: -0.125em;
+    border: 0.25em solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: spinner-rotate 0.75s linear infinite;
+}
+
+.spinner-border-sm {
+    width: 1.25rem;
+    height: 1.25rem;
+    border-width: 0.2em;
+}
+
+/* Button loading state */
+button:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+

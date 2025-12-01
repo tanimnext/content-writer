@@ -1,0 +1,483 @@
+{% extends "base.html" %}
+
+{% block title %}QA Article Generator - Ez Writer{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-white flex items-center gap-3">
+                <i class="bi bi-question-circle text-green-400"></i>
+                QA Article Generator
+            </h1>
+            <p class="text-gray-400 mt-2">Create AI-powered Question & Answer articles with a single detailed answer, Bing images and YouTube videos (Max 700 words)</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left Column: Keywords & Categories -->
+            <div class="space-y-6">
+                <!-- Keywords Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="bi bi-list-task text-2xl text-green-400"></i>
+                        <h2 class="text-xl font-bold text-white">Keywords & Categories</h2>
+                    </div>
+
+                    <!-- Method Toggle -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-300 mb-3">Add Keywords Method</label>
+                        <div class="flex gap-3">
+                            <input type="radio" class="hidden" name="keywordMethod" id="manualKeywords" value="manual" checked>
+                            <label for="manualKeywords" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl cursor-pointer transition-all duration-200 font-medium">
+                                <i class="bi bi-pencil-square"></i>
+                                Manual Entry
+                            </label>
+                            <input type="radio" class="hidden" name="keywordMethod" id="fileKeywords" value="file">
+                            <label for="fileKeywords" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl cursor-pointer transition-all duration-200 font-medium">
+                                <i class="bi bi-file-earmark-excel"></i>
+                                Upload File
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Manual Entry Section -->
+                    <div id="manual-keywords-section">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Keywords (one per line)</label>
+                        <textarea id="keywords" rows="8"
+                                  class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+                                  placeholder="What is the best gaming mouse?, gaming mouse, Technology&#10;How to lose weight safely?, weight loss, Health&#10;What are the best travel tips?, travel tips, Travel"></textarea>
+                        <p class="text-xs text-gray-400 mt-2">Format: <code class="text-green-400">Question Title, Keyword, Category</code></p>
+                    </div>
+
+                    <!-- File Upload Section -->
+                    <div id="file-keywords-section" style="display: none;">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Upload Excel/CSV File</label>
+                        <input type="file" id="keywords-file" accept=".xlsx,.xls,.csv"
+                               class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-green-600 file:text-white hover:file:bg-green-700 file:cursor-pointer">
+                        <p class="text-xs text-gray-400 mt-2">
+                            <strong>Excel/CSV Format:</strong><br>
+                            Column 1: Question Title | Column 2: Keyword | Column 3: Category<br>
+                            Example: <code class="text-green-400">What is the best gaming mouse?, gaming mouse, Technology</code>
+                        </p>
+                        <div id="file-preview" class="hidden mt-4 p-4 bg-green-500/10 border border-green-500/20 rounded-xl">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="bi bi-file-earmark-check text-green-400"></i>
+                                <strong class="text-white">File loaded:</strong> <span id="file-name" class="text-gray-300"></span>
+                            </div>
+                            <div class="flex items-center gap-2 mb-4">
+                                <i class="bi bi-list-ul text-green-400"></i>
+                                <strong class="text-white">Keywords found:</strong> <span id="file-count" class="text-gray-300">0</span>
+                            </div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Loaded Keywords (editable)</label>
+                            <textarea id="file-keywords-text" rows="8"
+                                      class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 resize-none"
+                                      placeholder="Keywords will appear here..."></textarea>
+                            <p class="text-xs text-gray-400 mt-2">You can edit these keywords before starting generation</p>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+
+            <!-- Right Column: Article Settings & Publishing & Progress -->
+            <div class="space-y-6">
+                <!-- Word Count Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <label class="block text-sm font-medium text-gray-300 mb-3">Article Word Count</label>
+                    <div class="bg-green-500/10 border border-green-500/20 rounded-xl p-4 mb-4">
+                        <div class="flex items-center gap-2">
+                            <i class="bi bi-info-circle text-green-400"></i>
+                            <span class="text-green-400 font-medium">QA Articles: Maximum 700 words</span>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">QA articles are designed to be concise and focused</p>
+                    </div>
+                    <input type="number" id="word-count" value="700" min="400" max="700" readonly
+                           class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500 cursor-not-allowed">
+                    <p class="text-xs text-gray-400 mt-2">Fixed at 700 words maximum for QA format</p>
+                </div>
+
+                <!-- Publishing Options Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="bi bi-calendar-check text-2xl text-green-400"></i>
+                        <h2 class="text-xl font-bold text-white">Publishing Options</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Post Status</label>
+                            <select id="post-status" class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="draft">Draft</option>
+                                <option value="publish">Publish Immediately</option>
+                                <option value="schedule">Schedule</option>
+                            </select>
+                        </div>
+
+                        <div class="schedule-options hidden space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Posts Per Day</label>
+                                <input type="number" id="posts-per-day" value="2" min="1" max="24"
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Start Date</label>
+                                <input type="date" id="schedule-date"
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                                       style="color-scheme: dark;">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Start Time</label>
+                                <input type="time" id="schedule-time" value="10:00"
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                                       style="color-scheme: dark;">
+                            </div>
+                        </div>
+
+                        <!-- Delay Settings -->
+                        <div class="pt-4 border-t border-white/10">
+                            <div class="flex items-center gap-2 mb-4">
+                                <i class="bi bi-clock text-green-400"></i>
+                                <h3 class="text-lg font-semibold text-white">API Rate Limiting</h3>
+                            </div>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Min Delay (sec)</label>
+                                    <input type="number" id="delay-min" value="1.5" min="0.1" max="10" step="0.1"
+                                           class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-300 mb-2">Max Delay (sec)</label>
+                                    <input type="number" id="delay-max" value="3.0" min="0.1" max="10" step="0.1"
+                                           class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-2">Random delay between WordPress API requests to prevent rate limiting</p>
+                        </div>
+
+                        <div class="pt-4">
+                            <button id="start-btn" onclick="startGeneration()"
+                                    class="w-full py-4 px-6 bg-gradient-to-r from-green-600 to-green-500 hover:from-green-700 hover:to-green-600 text-white font-bold rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
+                                <i class="bi bi-play-circle-fill text-xl"></i>
+                                Start Generation
+                            </button>
+                            <button id="stop-btn" onclick="stopGeneration()" style="display: none;"
+                                    class="w-full py-4 px-6 bg-gradient-to-r from-red-600 to-red-500 hover:from-red-700 hover:to-red-600 text-white font-bold rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
+                                <i class="bi bi-stop-circle-fill text-xl"></i>
+                                Stop Generation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Log Card -->
+                <div class="progress-section hidden bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="bi bi-hourglass-split text-2xl text-green-400"></i>
+                        <h2 class="text-xl font-bold text-white">Progress Log</h2>
+                    </div>
+
+                    <!-- Progress Bar -->
+                    <div class="mb-4">
+                        <div class="h-8 bg-slate-800 rounded-xl overflow-hidden">
+                            <div id="progress-bar" class="h-full bg-gradient-to-r from-green-600 to-green-500 flex items-center justify-center text-white text-sm font-bold transition-all duration-300" style="width: 0%">
+                                0%
+                            </div>
+                        </div>
+                    </div>
+
+                    <p id="progress-text" class="text-center text-gray-300 mb-4">Preparing...</p>
+
+                    <!-- Log Output -->
+                    <div class="bg-slate-900/50 border border-white/10 rounded-xl p-4 max-h-96 overflow-y-auto">
+                        <div id="log-output" class="text-sm text-gray-400 space-y-1 font-mono"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+/* Keyword method radio styling */
+input[name="keywordMethod"] + label {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #9ca3af;
+    transition: all 0.2s ease;
+}
+
+input[name="keywordMethod"] + label:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+#manualKeywords:checked + label,
+#fileKeywords:checked + label {
+    background: linear-gradient(135deg, #10b981, #059669) !important;
+    color: #ffffff !important;
+    border: 1px solid transparent !important;
+}
+
+/* Schedule options visibility */
+.schedule-options.active {
+    display: block !important;
+}
+</style>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+<script>
+const socket = io();
+
+// Keyword method toggle
+document.querySelectorAll('input[name="keywordMethod"]').forEach(radio => {
+    radio.addEventListener('change', function() {
+        const manualSection = document.getElementById('manual-keywords-section');
+        const fileSection = document.getElementById('file-keywords-section');
+
+        if (this.value === 'manual') {
+            manualSection.style.display = 'block';
+            fileSection.style.display = 'none';
+        } else {
+            manualSection.style.display = 'none';
+            fileSection.style.display = 'block';
+        }
+    });
+});
+
+// File upload handler
+document.getElementById('keywords-file').addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = function(e) {
+        const data = new Uint8Array(e.target.result);
+        const workbook = XLSX.read(data, {type: 'array'});
+        const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+        const jsonData = XLSX.utils.sheet_to_json(firstSheet, {header: 1});
+
+        // Process data - skip header row (first row)
+        let keywords = [];
+        for (let i = 1; i < jsonData.length; i++) { // Start from 1 to skip header
+            const row = jsonData[i];
+            if (row[0]) { // Has title
+                let entry = row[0]; // Title
+
+                if (row[1]) { // Has keyword
+                    entry += `, ${row[1]}`;
+                }
+
+                if (row[2]) { // Has category
+                    entry += `, ${row[2]}`;
+                }
+
+                keywords.push(entry);
+            }
+        }
+
+        // Update preview
+        document.getElementById('file-name').textContent = file.name;
+        document.getElementById('file-count').textContent = keywords.length;
+        document.getElementById('file-keywords-text').value = keywords.join('\n');
+        document.getElementById('file-preview').classList.remove('hidden');
+    };
+    reader.readAsArrayBuffer(file);
+});
+
+// Post status change handler
+document.getElementById('post-status').addEventListener('change', function() {
+    const scheduleOptions = document.querySelector('.schedule-options');
+    if (this.value === 'schedule') {
+        scheduleOptions.classList.add('active');
+        // Set default date to tomorrow
+        const tomorrow = new Date();
+        tomorrow.setDate(tomorrow.getDate() + 1);
+        document.getElementById('schedule-date').value = tomorrow.toISOString().split('T')[0];
+    } else {
+        scheduleOptions.classList.remove('active');
+    }
+});
+
+// Socket.IO event handlers
+socket.on('connect', function() {
+    console.log('Connected to server');
+});
+
+socket.on('progress', function(data) {
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+
+    progressBar.style.width = data.percent + '%';
+    progressBar.textContent = data.percent + '%';
+    progressText.textContent = `Processing ${data.current} of ${data.total} articles...`;
+});
+
+socket.on('log', function(data) {
+    const logOutput = document.getElementById('log-output');
+    const logEntry = document.createElement('div');
+    logEntry.textContent = data.message;
+    logOutput.appendChild(logEntry);
+    logOutput.scrollTop = logOutput.scrollHeight;
+});
+
+function startGeneration() {
+    // Check activation first
+    fetch('/api/check_activation')
+        .then(res => res.json())
+        .then(activationData => {
+            if (!activationData.activated) {
+                showActivationWarning();
+                return;
+            }
+
+            // Proceed with generation if activated
+            proceedWithQaGeneration();
+        })
+        .catch(err => {
+            alert('Unable to verify activation. Please try again.');
+        });
+}
+
+function proceedWithQaGeneration() {
+    // Get keywords
+    const keywordMethod = document.querySelector('input[name="keywordMethod"]:checked').value;
+    let keywordsText = '';
+
+    if (keywordMethod === 'manual') {
+        keywordsText = document.getElementById('keywords').value;
+    } else {
+        keywordsText = document.getElementById('file-keywords-text').value;
+    }
+
+    const keywords = keywordsText.split('\n').filter(k => k.trim());
+
+    if (keywords.length === 0) {
+        alert('Please enter at least one keyword');
+        return;
+    }
+
+    // Get settings
+    const wordCount = parseInt(document.getElementById('word-count').value);
+    const postStatus = document.getElementById('post-status').value;
+    const delayMin = parseFloat(document.getElementById('delay-min').value);
+    const delayMax = parseFloat(document.getElementById('delay-max').value);
+
+    let scheduleDate = '';
+    let scheduleTime = '10:00';
+    let postsPerDay = 2;
+
+    if (postStatus === 'schedule') {
+        scheduleDate = document.getElementById('schedule-date').value;
+        scheduleTime = document.getElementById('schedule-time').value;
+        postsPerDay = parseInt(document.getElementById('posts-per-day').value);
+
+        if (!scheduleDate) {
+            alert('Please select a schedule date');
+            return;
+        }
+    }
+
+    // Show progress section and add loading state to button
+    document.querySelector('.progress-section').classList.remove('hidden');
+    document.getElementById('log-output').innerHTML = '';
+
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+
+    // Add loading state to start button
+    if (startBtn) {
+        startBtn.disabled = true;
+        const icon = startBtn.querySelector('i');
+        if (icon) icon.className = 'spinner-border spinner-border-sm';
+        const btnText = startBtn.childNodes[startBtn.childNodes.length - 1];
+        if (btnText && btnText.nodeType === Node.TEXT_NODE) {
+            btnText.textContent = ' Generating...';
+        }
+    }
+
+    // Send request
+    fetch('/api/generate_qa', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            keywords: keywords,
+            word_count: wordCount,
+            post_status: postStatus === 'schedule' ? 'future' : postStatus,
+            schedule_date: scheduleDate,
+            schedule_time: scheduleTime,
+            posts_per_day: postsPerDay,
+            quick_qa_enabled: false,
+            embed_video_enabled: false,
+            images_per_post: 1,
+            delay_min: delayMin,
+            delay_max: delayMax
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            // Hide start button, show stop button
+            if (startBtn) startBtn.style.display = 'none';
+            if (stopBtn) stopBtn.style.display = 'block';
+        } else {
+            alert('Error: ' + data.message);
+            resetUI();
+        }
+    })
+    .catch(error => {
+        console.error('Error:', error);
+        alert('An error occurred while starting generation');
+        resetUI();
+    });
+}
+
+function stopGeneration() {
+    fetch('/api/stop_qa', {
+        method: 'POST'
+    })
+    .then(response => response.json())
+    .then(data => {
+        resetUI();
+    })
+    .catch(error => {
+        console.error('Error stopping:', error);
+        resetUI();
+    });
+}
+
+function resetUI() {
+    const startBtn = document.getElementById('start-btn');
+    const stopBtn = document.getElementById('stop-btn');
+
+    if (startBtn) {
+        startBtn.style.display = 'block';
+        startBtn.disabled = false;
+
+        // Reset button to normal state
+        const icon = startBtn.querySelector('i');
+        if (icon) icon.className = 'bi bi-play-circle-fill text-xl';
+        const btnText = startBtn.childNodes[startBtn.childNodes.length - 1];
+        if (btnText && btnText.nodeType === Node.TEXT_NODE) {
+            btnText.textContent = ' Start Generation';
+        }
+    }
+
+    if (stopBtn) {
+        stopBtn.style.display = 'none';
+    }
+}
+
+// Listen for generation complete
+socket.on('log', function(data) {
+    if (data.message.includes('✅ Generation complete')) {
+        setTimeout(resetUI, 2000);
+    }
+});
+</script>
+{% endblock %}

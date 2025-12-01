@@ -1,0 +1,523 @@
+{% extends "base.html" %}
+
+{% block title %}Settings - Ez Writer{% endblock %}
+
+{% block content %}
+<div class="bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-8 relative">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-white flex items-center gap-3">
+                <i class="bi bi-gear text-blue-400"></i>
+                Settings
+            </h1>
+            <p class="text-gray-400 mt-2">Configure your API keys and publishing settings</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left Column: API Configuration -->
+            <div class="space-y-6">
+                <!-- API Configuration Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="bi bi-key text-2xl text-blue-400"></i>
+                        <h2 class="text-xl font-bold text-white">AI API Configuration</h2>
+                    </div>
+
+                    <!-- API Selection Toggle Buttons -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-300 mb-3">Select AI Provider</label>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <button id="toggle-gemini" onclick="selectAPI('gemini')" 
+                                    class="api-toggle active py-3 px-4 bg-gradient-to-br from-blue-600 to-blue-700 text-white font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
+                                <i class="bi bi-google"></i>
+                                Gemini API
+                            </button>
+                            <button id="toggle-openai" onclick="selectAPI('openai')" 
+                                    class="api-toggle py-3 px-4 bg-slate-700 text-gray-300 font-semibold rounded-xl transition-all duration-200 hover:bg-slate-600 flex items-center justify-center gap-2">
+                                <i class="bi bi-robot"></i>
+                                OpenAI API
+                            </button>
+                            <button id="toggle-longcat" onclick="selectAPI('longcat')" 
+                                    class="api-toggle py-3 px-4 bg-slate-700 text-gray-300 font-semibold rounded-xl transition-all duration-200 hover:bg-slate-600 flex items-center justify-center gap-2">
+                                <i class="bi bi-chat-dots"></i>
+                                LongCat API
+                            </button>
+                            <button id="toggle-deepseek" onclick="selectAPI('deepseek')" 
+                                    class="api-toggle py-3 px-4 bg-slate-700 text-gray-300 font-semibold rounded-xl transition-all duration-200 hover:bg-slate-600 flex items-center justify-center gap-2">
+                                <i class="bi bi-brain"></i>
+                                DeepSeek API
+                            </button>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-2">Select one AI provider. Keys will rotate within the selected API only.</p>
+                    </div>
+
+                    <!-- Gemini API Section -->
+                    <div id="gemini-section" class="api-section space-y-4">
+                        <div class="flex items-center gap-2 pb-2 border-b border-white/10">
+                            <i class="bi bi-google text-blue-400"></i>
+                            <h3 class="text-lg font-semibold text-white">Gemini API Configuration</h3>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Gemini API Keys (one per line)</label>
+                            <textarea id="gemini-keys" rows="9"
+                                      class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"
+                                      placeholder="Enter your Gemini API keys..."></textarea>
+                            <p class="text-xs text-gray-400 mt-1">Multiple keys will be rotated automatically</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Gemini API Model</label>
+                            <input type="text" id="gemini-model" value="gemini-2.0-flash-exp"
+                                   class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                   placeholder="e.g., gemini-2.0-flash-exp, gemini-pro">
+                            <p class="text-xs text-gray-400 mt-1">Specify the Gemini model to use</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Gemini API Endpoint</label>
+                            <input type="text" id="gemini-endpoint" value="https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
+                                   class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                   placeholder="Default: https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent">
+                            <p class="text-xs text-gray-400 mt-1">Gemini API endpoint URL ({model} will be replaced)</p>
+                        </div>
+                    </div>
+
+                    <!-- OpenAI API Section -->
+                    <div id="openai-section" class="api-section hidden space-y-4">
+                        <div class="flex items-center gap-2 pb-2 border-b border-white/10">
+                            <i class="bi bi-robot text-purple-400"></i>
+                            <h3 class="text-lg font-semibold text-white">OpenAI API Configuration</h3>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">OpenAI API Keys (one per line)</label>
+                            <textarea id="openai-keys" rows="9"
+                                      class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-purple-500 resize-none"
+                                      placeholder="Enter your OpenAI API keys..."></textarea>
+                            <p class="text-xs text-gray-400 mt-1">Multiple keys will be rotated automatically</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">OpenAI API Model</label>
+                            <input type="text" id="openai-model" value="gpt-4"
+                                   class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                   placeholder="e.g., gpt-4, gpt-3.5-turbo, gpt-4-turbo">
+                            <p class="text-xs text-gray-400 mt-1">Specify the OpenAI model to use</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">OpenAI API Endpoint</label>
+                            <input type="text" id="openai-endpoint" value="https://api.openai.com/v1/chat/completions"
+                                   class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-purple-500"
+                                   placeholder="Default: https://api.openai.com/v1/chat/completions">
+                            <p class="text-xs text-gray-400 mt-1">OpenAI API endpoint URL for chat completions</p>
+                        </div>
+                    </div>
+
+                    <!-- LongCat API Section -->
+                    <div id="longcat-section" class="api-section hidden space-y-4">
+                        <div class="flex items-center gap-2 pb-2 border-b border-white/10">
+                            <i class="bi bi-chat-dots text-green-400"></i>
+                            <h3 class="text-lg font-semibold text-white">LongCat API Configuration</h3>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">LongCat API Keys (one per line)</label>
+                            <textarea id="longcat-keys" rows="9"
+                                      class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 resize-none"
+                                      placeholder="Enter your LongCat API keys..."></textarea>
+                            <p class="text-xs text-gray-400 mt-1">Multiple keys will be rotated automatically</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">LongCat API Model</label>
+                            <input type="text" id="longcat-model" value="LongCat-Flash-Chat"
+                                   class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="e.g., LongCat-Flash-Chat">
+                            <p class="text-xs text-gray-400 mt-1">Specify the LongCat model to use</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">LongCat API Endpoint</label>
+                            <input type="text" id="longcat-endpoint" value="https://api.longcat.chat/openai/v1/chat/completions"
+                                   class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500"
+                                   placeholder="Default: https://api.longcat.chat/openai/v1/chat/completions">
+                            <p class="text-xs text-gray-400 mt-1">LongCat API endpoint URL for chat completions</p>
+                        </div>
+                    </div>
+
+                    <!-- DeepSeek API Section -->
+                    <div id="deepseek-section" class="api-section hidden space-y-4">
+                        <div class="flex items-center gap-2 pb-2 border-b border-white/10">
+                            <i class="bi bi-brain text-cyan-400"></i>
+                            <h3 class="text-lg font-semibold text-white">DeepSeek API Configuration</h3>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">DeepSeek API Keys (one per line)</label>
+                            <textarea id="deepseek-keys" rows="9"
+                                      class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 resize-none"
+                                      placeholder="Enter your DeepSeek API keys..."></textarea>
+                            <p class="text-xs text-gray-400 mt-1">Multiple keys will be rotated automatically</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">DeepSeek API Model</label>
+                            <div class="space-y-3">
+                                <select id="deepseek-model-select" onchange="toggleCustomDeepSeekModel()"
+                                        class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                                    <option value="deepseek-chat">deepseek-chat (Fast, general purpose)</option>
+                                    <option value="deepseek-reasoner">deepseek-reasoner (Advanced reasoning)</option>
+                                    <option value="custom">Custom Model</option>
+                                </select>
+                                <input type="text" id="deepseek-model-custom" style="display: none;"
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                       placeholder="Enter custom model name">
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">Select a DeepSeek model or enter a custom one</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">DeepSeek API Endpoint</label>
+                            <div class="space-y-3">
+                                <select id="deepseek-endpoint-select" onchange="toggleCustomDeepSeekEndpoint()"
+                                        class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                                    <option value="https://api.deepseek.com/v1">https://api.deepseek.com/v1 (Official)</option>
+                                    <option value="https://api.deepseek.com">https://api.deepseek.com (Legacy)</option>
+                                    <option value="custom">Custom Endpoint</option>
+                                </select>
+                                <input type="text" id="deepseek-endpoint-custom" style="display: none;"
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-cyan-500"
+                                       placeholder="Enter custom endpoint URL">
+                            </div>
+                            <p class="text-xs text-gray-400 mt-1">Select a DeepSeek endpoint or enter a custom one</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- YouTube API Configuration Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div class="flex items-center gap-2">
+                            <i class="bi bi-youtube text-2xl text-red-400"></i>
+                            <h2 class="text-xl font-bold text-white">YouTube API Configuration</h2>
+                        </div>
+                        <span class="px-3 py-1 bg-blue-500/20 text-blue-300 text-xs font-semibold rounded-full border border-blue-500/30">Optional</span>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">YouTube Data API v3 Key (Optional)</label>
+                            <input type="text" id="youtube-api-key"
+                                   class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-red-500"
+                                   placeholder="Enter your YouTube Data API v3 key (optional)">
+                            <p class="text-xs text-gray-400 mt-1"><strong>Optional:</strong> Used for video search and embedding in Info Articles. If not configured, articles will be generated without YouTube videos. Get your key from <a href="https://console.cloud.google.com/" target="_blank" class="text-blue-400 hover:underline">Google Cloud Console</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Amazon & WordPress -->
+            <div class="space-y-6">
+                <!-- Amazon Configuration Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="bi bi-amazon text-2xl text-orange-400"></i>
+                        <h2 class="text-xl font-bold text-white">Amazon Configuration</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Scraping Method</label>
+                            <div class="space-y-2">
+                                <label class="flex items-center gap-3 p-3 bg-slate-800 border border-white/10 rounded-xl cursor-pointer hover:bg-slate-700 transition-all">
+                                    <input type="radio" name="scrapeMethod" id="scrapeWithoutPA" value="without" checked class="w-4 h-4 text-blue-600">
+                                    <span class="text-white">Scrape Without Amazon PA API (Default)</span>
+                                </label>
+                                <label class="flex items-center gap-3 p-3 bg-slate-800 border border-white/10 rounded-xl cursor-pointer hover:bg-slate-700 transition-all">
+                                    <input type="radio" name="scrapeMethod" id="scrapeWithPA" value="with" class="w-4 h-4 text-blue-600">
+                                    <span class="text-white">Scrape With Amazon PA API</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Amazon Partner Tags</label>
+                            
+                            <!-- Selected Tag Dropdown -->
+                            <select id="selected-partner-tag" onchange="updateSelectedPartnerTag()"
+                                    class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-orange-500 mb-4">
+                                <option value="">Select active partner tag...</option>
+                            </select>
+                            
+                            <!-- Add New Tag Section -->
+                            <div class="flex gap-3 mb-4">
+                                <div class="flex-1 relative">
+                                    <input type="text" id="new-partner-tag" 
+                                           class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-orange-500 pr-12"
+                                           placeholder="Enter partner tag ID (e.g., best99-20)">
+                                    <div class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-400">
+                                        <i class="bi bi-tag"></i>
+                                    </div>
+                                </div>
+                                <button onclick="addPartnerTag()" 
+                                        class="px-6 py-3 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg flex items-center gap-2">
+                                    <i class="bi bi-plus-circle-fill text-sm"></i>
+                                    Add
+                                </button>
+                            </div>
+                            
+                            <!-- Tags List -->
+                            <div id="partner-tags-list" class="space-y-2 max-h-64 overflow-y-auto">
+                                <!-- Tags will be populated by JavaScript -->
+                            </div>
+                            
+                            <p class="text-xs text-gray-400 mt-3 flex items-center gap-2">
+                                <i class="bi bi-info-circle"></i>
+                                Manage your Amazon Associates tracking IDs. Select one as active from the dropdown above.
+                            </p>
+                        </div>
+
+                        <div id="paapi-fields" class="hidden space-y-4 pt-4 border-t border-white/10">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Access Key</label>
+                                <input type="text" id="pa-access-key"
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                       placeholder="Enter your PA API Access Key">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Secret Key</label>
+                                <input type="password" id="pa-secret-key"
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-orange-500"
+                                       placeholder="Enter your PA API Secret Key">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Region</label>
+                                <select id="pa-region" class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-orange-500">
+                                    <option value="us-east-1">US (us-east-1)</option>
+                                    <option value="eu-west-1">Europe (eu-west-1)</option>
+                                    <option value="us-west-2">US West (us-west-2)</option>
+                                    <option value="ap-northeast-1">Asia Pacific (ap-northeast-1)</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- WordPress Configuration Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="bi bi-wordpress text-2xl text-blue-400"></i>
+                        <h2 class="text-xl font-bold text-white">WordPress Configuration</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Site Selection -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Select WordPress Site</label>
+                            <select id="wp-site-select" onchange="selectWordPressSite(parseInt(this.value))"
+                                    class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <!-- Options will be populated by JavaScript -->
+                            </select>
+                        </div>
+
+                        <!-- Add New Site Button -->
+                        <div class="flex justify-center pt-2">
+                            <button onclick="openWordPressModal()"
+                                    class="px-6 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-semibold rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg flex items-center gap-2">
+                                <i class="bi bi-plus-circle-fill text-sm"></i>
+                                Add WordPress Site
+                            </button>
+                        </div>
+
+                        <!-- Sites List -->
+                        <div id="wp-sites-list" class="space-y-3 max-h-80 overflow-y-auto">
+                            <!-- Sites will be populated by JavaScript -->
+                        </div>
+
+                        <p class="text-xs text-gray-400 mt-3 flex items-center gap-2">
+                            <i class="bi bi-info-circle"></i>
+                            Manage your WordPress sites. Select one as active from the dropdown above.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Save Button -->
+                <button onclick="saveSettings()"
+                        class="w-full py-4 px-6 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg flex items-center justify-center gap-2">
+                    <i class="bi bi-check-circle-fill text-xl"></i>
+                    Save Settings
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Partner Tag Edit Modal -->
+<div id="editPartnerTagModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+    <div class="bg-slate-800 rounded-xl p-6 w-full max-w-md mx-4 border border-slate-600">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold text-white">Edit Partner Tag</h3>
+            <button onclick="closeEditPartnerTagModal()" class="text-gray-400 hover:text-white">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Partner Tag ID</label>
+                <input type="text" id="edit-partner-tag-id" 
+                       class="w-full px-4 py-3 bg-slate-700 border border-slate-500 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            </div>
+        </div>
+        
+        <div class="flex gap-3 mt-6">
+            <button onclick="closeEditPartnerTagModal()" 
+                    class="flex-1 py-2 px-4 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-lg transition-all duration-200">
+                Cancel
+            </button>
+            <button onclick="saveEditPartnerTag()" 
+                    class="flex-1 py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all duration-200">
+                Save Changes
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Partner Tag Delete Modal -->
+<div id="deletePartnerTagModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+    <div class="bg-slate-800 rounded-xl p-6 w-full max-w-md mx-4 border border-slate-600">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold text-white">Delete Partner Tag</h3>
+            <button onclick="closeDeletePartnerTagModal()" class="text-gray-400 hover:text-white">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
+        
+        <div class="space-y-4">
+            <div class="flex items-center gap-3 p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
+                <i class="bi bi-exclamation-triangle text-red-400 text-xl"></i>
+                <div>
+                    <p class="text-white font-medium">Are you sure you want to delete this partner tag?</p>
+                    <p class="text-gray-400 text-sm mt-1">This action cannot be undone.</p>
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Tag to Delete</label>
+                <div class="px-4 py-3 bg-slate-700 border border-slate-500 rounded-lg">
+                    <span id="delete-tag-display" class="text-white font-mono"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex gap-3 mt-6">
+            <button onclick="closeDeletePartnerTagModal()" 
+                    class="flex-1 py-2 px-4 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-lg transition-all duration-200">
+                Cancel
+            </button>
+            <button onclick="confirmDeletePartnerTag()" 
+                    class="flex-1 py-2 px-4 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-all duration-200">
+                Delete Tag
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- WordPress Site Add/Edit Modal -->
+<div id="wordpressSiteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+    <div class="bg-slate-800 rounded-xl p-6 w-full max-w-lg mx-4 border border-slate-600">
+        <div class="flex items-center justify-between mb-4">
+            <h3 id="wp-modal-title" class="text-xl font-bold text-white">Add WordPress Site</h3>
+            <button onclick="closeWordPressModal()" class="text-gray-400 hover:text-white">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
+        
+        <div class="space-y-4">
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Site Name</label>
+                <input type="text" id="wp-modal-site-name" 
+                       class="w-full px-4 py-3 bg-slate-700 border border-slate-500 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       placeholder="My Blog">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">WordPress URL</label>
+                <input type="url" id="wp-modal-url" 
+                       class="w-full px-4 py-3 bg-slate-700 border border-slate-500 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       placeholder="https://yoursite.com">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Username</label>
+                <input type="text" id="wp-modal-user" 
+                       class="w-full px-4 py-3 bg-slate-700 border border-slate-500 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       placeholder="admin">
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Application Password</label>
+                <input type="password" id="wp-modal-password" 
+                       class="w-full px-4 py-3 bg-slate-700 border border-slate-500 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-blue-500"
+                       placeholder="xxxx xxxx xxxx xxxx">
+                <p class="text-xs text-gray-400 mt-1">Generate from WordPress Dashboard → Users → Application Passwords</p>
+            </div>
+        </div>
+        
+        <div class="flex gap-3 mt-6">
+            <button onclick="closeWordPressModal()" 
+                    class="flex-1 py-2 px-4 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-lg transition-all duration-200">
+                Cancel
+            </button>
+            <button onclick="saveWordPressSite()" 
+                    class="flex-1 py-2 px-4 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-lg transition-all duration-200">
+                Save Site
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- WordPress Site Delete Modal -->
+<div id="deleteWpSiteModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center">
+    <div class="bg-slate-800 rounded-xl p-6 w-full max-w-md mx-4 border border-slate-600">
+        <div class="flex items-center justify-between mb-4">
+            <h3 class="text-xl font-bold text-white">Delete WordPress Site</h3>
+            <button onclick="closeDeleteWpSiteModal()" class="text-gray-400 hover:text-white">
+                <i class="bi bi-x-lg text-xl"></i>
+            </button>
+        </div>
+        
+        <div class="space-y-4">
+            <div class="flex items-center gap-3 p-4 bg-red-500/10 border border-red-500/20 rounded-lg">
+                <i class="bi bi-exclamation-triangle text-red-400 text-xl"></i>
+                <div>
+                    <p class="text-white font-medium">Are you sure you want to delete this WordPress site?</p>
+                    <p class="text-gray-400 text-sm mt-1">This action cannot be undone.</p>
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-300 mb-2">Site to Delete</label>
+                <div class="px-4 py-3 bg-slate-700 border border-slate-500 rounded-lg">
+                    <span id="delete-wp-site-display" class="text-white font-mono"></span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="flex gap-3 mt-6">
+            <button onclick="closeDeleteWpSiteModal()" 
+                    class="flex-1 py-2 px-4 bg-slate-600 hover:bg-slate-500 text-white font-semibold rounded-lg transition-all duration-200">
+                Cancel
+            </button>
+            <button onclick="confirmDeleteWpSite()" 
+                    class="flex-1 py-2 px-4 bg-red-600 hover:bg-red-700 text-white font-semibold rounded-lg transition-all duration-200">
+                Delete Site
+            </button>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/settings.js') }}"></script>
+{% endblock %}

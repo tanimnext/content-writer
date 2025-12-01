@@ -1,0 +1,45 @@
+{
+    "selected_api": "gemini",
+    "gemini_api_keys": [],
+    "gemini_model": "gemini-2.5-flash",
+    "gemini_endpoint": "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent",
+    "openai_api_keys": [],
+    "openai_model": "gpt-4",
+    "openai_endpoint": "https://api.openai.com/v1/chat/completions",
+    "longcat_api_keys": [],
+    "longcat_model": "LongCat-Flash-Chat",
+    "longcat_endpoint": "https://api.longcat.chat/openai/v1/chat/completions",
+    "deepseek_api_keys": [],
+    "deepseek_model": "deepseek-chat",
+    "deepseek_endpoint": "https://api.deepseek.com",
+    "deepseek_selected_model": "deepseek-chat",
+    "deepseek_selected_endpoint": "https://api.deepseek.com/v1",
+    "wp_sites": [
+        {
+            "name": "Default Site",
+            "url": "",
+            "user": "",
+            "app_password": ""
+        }
+    ],
+    "selected_wp_site": 0,
+    "partner_tags": [
+        {
+            "id": "your-tag-20",
+            "name": "your-tag-20"
+        }
+    ],
+    "selected_partner_tag": "your-tag-20",
+    "youtube_api_key": "",
+    "use_paapi": false,
+    "year": "2025",
+    "readability_enabled": false,
+    "reading_level": "grade_8",
+    "readability_target_avg_sentence_len": 18,
+    "readability_log_score": false,
+    "readability_local_simplify": false,
+    "readability_human_tone": false,
+    "show_price": true,
+    "show_reviews": true,
+    "include_year_in_title": false
+}

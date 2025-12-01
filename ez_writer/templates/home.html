@@ -1,0 +1,431 @@
+{% extends "base.html" %}
+
+{% block title %}Home - Ez Writer{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900">
+    <!-- Hero Section -->
+    <div class="relative overflow-hidden">
+        <!-- Animated Background Elements -->
+        <div class="absolute inset-0 overflow-hidden">
+            <div class="absolute -top-40 -right-40 w-80 h-80 bg-purple-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob"></div>
+            <div class="absolute -bottom-40 -left-40 w-80 h-80 bg-blue-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-2000"></div>
+            <div class="absolute top-40 left-40 w-80 h-80 bg-pink-500 rounded-full mix-blend-multiply filter blur-xl opacity-20 animate-blob animation-delay-4000"></div>
+        </div>
+
+        <!-- Hero Content -->
+        <div class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-20 pb-24">
+            <div class="text-center">
+                <!-- Icon -->
+                <div class="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mb-8 shadow-2xl transform hover:scale-110 transition-transform duration-300">
+                    <i class="bi bi-robot text-4xl text-white"></i>
+                </div>
+                
+                <!-- Title -->
+                <h1 class="text-5xl md:text-7xl font-extrabold text-white mb-6 tracking-tight">
+                    Ez Writer
+                    <span class="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 to-purple-500">
+                        AI Article Generator
+                    </span>
+                </h1>
+                
+                <!-- Subtitle -->
+                <p class="text-xl md:text-2xl text-gray-300 mb-4 max-w-3xl mx-auto">
+                    AI-Powered Article Generation for Amazon Affiliate Marketing
+                </p>
+                <p class="text-lg text-gray-400 mb-12 max-w-2xl mx-auto">
+                    Create professional product roundups, info articles, QA articles, comparisons, buying guides, and product reviews in minutes using advanced AI technology.
+                </p>
+                
+                <!-- CTA Buttons -->
+                <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                    <a href="{{ url_for('product_roundup_page') }}" class="group relative inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl overflow-hidden shadow-2xl hover:shadow-blue-500/50 transition-all duration-300 transform hover:scale-105">
+                        <span class="relative flex items-center gap-2">
+                            <i class="bi bi-play-circle-fill"></i>
+                            Start Generating
+                        </span>
+                    </a>
+                    <a href="{{ url_for('settings_page') }}" class="group inline-flex items-center justify-center px-8 py-4 text-lg font-bold text-white bg-white/10 backdrop-blur-sm border-2 border-white/20 rounded-xl hover:bg-white/20 transition-all duration-300 transform hover:scale-105">
+                        <span class="flex items-center gap-2">
+                            <i class="bi bi-gear-fill"></i>
+                            Configure Settings
+                        </span>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-12">
+            Article Types
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16">
+            <!-- Product Roundup -->
+            <a href="{{ url_for('product_roundup_page') }}" class="group relative bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2">
+                <div class="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div class="relative">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl mb-6 shadow-lg">
+                        <i class="bi bi-journal-text text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Product Roundup</h3>
+                    <p class="text-gray-400 leading-relaxed mb-4">
+                        Create AI-powered Amazon product comparison articles with automatic product scraping, filtering, and professional formatting.
+                    </p>
+                    <div class="flex items-center gap-2 text-blue-400 font-semibold">
+                        <span>Start Creating</span>
+                        <i class="bi bi-arrow-right group-hover:translate-x-2 transition-transform"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Info Article -->
+            <a href="{{ url_for('info_article_page') }}" class="group relative bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2">
+                <div class="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div class="relative">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl mb-6 shadow-lg">
+                        <i class="bi bi-newspaper text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Info Articles</h3>
+                    <p class="text-gray-400 leading-relaxed mb-4">
+                        Generate informational articles with Bing images, YouTube video embeds, Quick Q&A sections, and comprehensive FAQs.
+                    </p>
+                    <div class="flex items-center gap-2 text-purple-400 font-semibold">
+                        <span>Start Creating</span>
+                        <i class="bi bi-arrow-right group-hover:translate-x-2 transition-transform"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- QA Article -->
+            <a href="{{ url_for('qa_article_page') }}" class="group relative bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2">
+                <div class="absolute inset-0 bg-gradient-to-br from-green-500/20 to-teal-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div class="relative">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-green-500 to-teal-600 rounded-xl mb-6 shadow-lg">
+                        <i class="bi bi-question-circle text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">QA Articles</h3>
+                    <p class="text-gray-400 leading-relaxed mb-4">
+                        Create focused question & answer articles with single detailed answers, Bing images, and YouTube video embeds (Max 700 words).
+                    </p>
+                    <div class="flex items-center gap-2 text-green-400 font-semibold">
+                        <span>Start Creating</span>
+                        <i class="bi bi-arrow-right group-hover:translate-x-2 transition-transform"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Product Comparison -->
+            <a href="{{ url_for('comparison_page') }}" class="group relative bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2">
+                <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/20 to-blue-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div class="relative">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl mb-6 shadow-lg">
+                        <i class="bi bi-arrow-left-right text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Product Comparison</h3>
+                    <p class="text-gray-400 leading-relaxed mb-4">
+                        Generate detailed head-to-head comparisons between two Amazon products with features, pros & cons, and FAQs.
+                    </p>
+                    <div class="flex items-center gap-2 text-indigo-400 font-semibold">
+                        <span>Start Creating</span>
+                        <i class="bi bi-arrow-right group-hover:translate-x-2 transition-transform"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Buying Guide -->
+            <a href="{{ url_for('buying_guide_page') }}" class="group relative bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2">
+                <div class="absolute inset-0 bg-gradient-to-br from-orange-500/20 to-red-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div class="relative">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-orange-500 to-red-600 rounded-xl mb-6 shadow-lg">
+                        <i class="bi bi-cart-check text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Buying Guide</h3>
+                    <p class="text-gray-400 leading-relaxed mb-4">
+                        Create comprehensive buying guides with key factors, comparisons, expert tips, FAQs, and recommendations.
+                    </p>
+                    <div class="flex items-center gap-2 text-orange-400 font-semibold">
+                        <span>Start Creating</span>
+                        <i class="bi bi-arrow-right group-hover:translate-x-2 transition-transform"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Product Review Card -->
+            <a href="{{ url_for('product_review_page') }}" class="group relative overflow-hidden rounded-3xl transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
+                <div class="absolute inset-0 bg-gradient-to-br from-yellow-500/20 to-orange-500/20 group-hover:from-yellow-500/30 group-hover:to-orange-500/30 transition-all duration-300"></div>
+                <div class="relative p-8">
+                    <div class="flex items-center justify-center w-20 h-20 bg-gradient-to-br from-yellow-500 to-orange-600 rounded-2xl mb-6 shadow-xl group-hover:shadow-2xl transition-shadow">
+                        <i class="bi bi-star-fill text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Product Review</h3>
+                    <p class="text-gray-300 leading-relaxed mb-6">
+                        Create honest, in-depth product review articles with performance analysis, pros/cons, ratings, and expert recommendations.
+                    </p>
+                    <div class="flex items-center gap-2 text-yellow-400 font-semibold">
+                        <span>Start Creating</span>
+                        <i class="bi bi-arrow-right group-hover:translate-x-2 transition-transform"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- Listicle Card -->
+            <a href="{{ url_for('listicle_page') }}" class="group relative overflow-hidden rounded-3xl transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
+                <div class="absolute inset-0 bg-gradient-to-br from-pink-500/20 to-purple-500/20 group-hover:from-pink-500/30 group-hover:to-purple-500/30 transition-all duration-300"></div>
+                <div class="relative p-8">
+                    <div class="flex items-center justify-center w-20 h-20 bg-gradient-to-br from-pink-500 to-purple-600 rounded-2xl mb-6 shadow-xl group-hover:shadow-2xl transition-shadow">
+                        <i class="bi bi-list-ul text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Listicle</h3>
+                    <p class="text-gray-300 leading-relaxed mb-6">
+                        Generate engaging listicle articles with numbered lists, ribbons, key features, and best-for recommendations in a clean format.
+                    </p>
+                    <div class="flex items-center gap-2 text-pink-400 font-semibold">
+                        <span>Start Creating</span>
+                        <i class="bi bi-arrow-right group-hover:translate-x-2 transition-transform"></i>
+                    </div>
+                </div>
+            </a>
+
+            <!-- How To Article Card -->
+            <a href="{{ url_for('howto_article_page') }}" class="group relative overflow-hidden rounded-3xl transition-all duration-300 transform hover:scale-105 hover:shadow-2xl">
+                <div class="absolute inset-0 bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 group-hover:from-indigo-500/30 group-hover:to-cyan-500/30 transition-all duration-300"></div>
+                <div class="relative p-8">
+                    <div class="flex items-center justify-center w-20 h-20 bg-gradient-to-br from-indigo-500 to-cyan-600 rounded-2xl mb-6 shadow-xl group-hover:shadow-2xl transition-shadow">
+                        <i class="bi bi-question-circle text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">How To Article</h3>
+                    <p class="text-gray-300 leading-relaxed mb-6">
+                        Create detailed step-by-step instructional articles with clear instructions, tips, and expert guidance for any task or process.
+                    </p>
+                    <div class="flex items-center gap-2 text-indigo-400 font-semibold">
+                        <span>Start Creating</span>
+                        <i class="bi bi-arrow-right group-hover:translate-x-2 transition-transform"></i>
+                    </div>
+                </div>
+            </a>
+        </div>
+
+        <h2 class="text-3xl md:text-4xl font-bold text-white text-center mb-12 mt-16">
+            Key Features
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+            <!-- Feature 1 -->
+            <div class="group relative bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2">
+                <div class="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-purple-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div class="relative">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-xl mb-6 shadow-lg">
+                        <i class="bi bi-magic text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">AI-Powered Content</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        Generate high-quality articles using Google Gemini and OpenAI technologies with automatic content optimization and SEO best practices.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 2 -->
+            <div class="group relative bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2">
+                <div class="absolute inset-0 bg-gradient-to-br from-purple-500/20 to-pink-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div class="relative">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-purple-500 to-purple-600 rounded-xl mb-6 shadow-lg">
+                        <i class="bi bi-lightning-charge-fill text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Automated Publishing</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        Schedule and publish articles directly to WordPress with customizable posting schedules, status options, and batch processing.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Feature 3 -->
+            <div class="group relative bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-8 hover:bg-white/10 transition-all duration-300 transform hover:-translate-y-2">
+                <div class="absolute inset-0 bg-gradient-to-br from-green-500/20 to-blue-500/20 rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
+                <div class="relative">
+                    <div class="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-xl mb-6 shadow-lg">
+                        <i class="bi bi-images text-3xl text-white"></i>
+                    </div>
+                    <h3 class="text-2xl font-bold text-white mb-4">Smart Image Integration</h3>
+                    <p class="text-gray-400 leading-relaxed">
+                        Automatic Bing image search with text overlays, YouTube video embedding, and professional image formatting for engaging content.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Stats Section -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
+        <div class="bg-gradient-to-r from-blue-600/20 to-purple-600/20 backdrop-blur-xl border border-white/10 rounded-3xl p-12">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-12 h-12 bg-blue-500/20 rounded-xl mb-4">
+                        <i class="bi bi-cpu text-2xl text-blue-400"></i>
+                    </div>
+                    <div class="text-3xl font-bold text-white mb-2">AI Powered</div>
+                    <div class="text-gray-400">Advanced Models</div>
+                </div>
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-12 h-12 bg-purple-500/20 rounded-xl mb-4">
+                        <i class="bi bi-clock-history text-2xl text-purple-400"></i>
+                    </div>
+                    <div class="text-3xl font-bold text-white mb-2">Fast</div>
+                    <div class="text-gray-400">Minutes per Article</div>
+                </div>
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-12 h-12 bg-green-500/20 rounded-xl mb-4">
+                        <i class="bi bi-check-circle text-2xl text-green-400"></i>
+                    </div>
+                    <div class="text-3xl font-bold text-white mb-2">SEO Ready</div>
+                    <div class="text-gray-400">Optimized Content</div>
+                </div>
+                <div class="text-center">
+                    <div class="inline-flex items-center justify-center w-12 h-12 bg-pink-500/20 rounded-xl mb-4">
+                        <i class="bi bi-wordpress text-2xl text-pink-400"></i>
+                    </div>
+                    <div class="text-3xl font-bold text-white mb-2">WordPress</div>
+                    <div class="text-gray-400">Direct Publishing</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Features List Section -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+        <h2 class="text-4xl md:text-5xl font-bold text-white text-center mb-16">
+            Powerful Features
+        </h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Feature Items -->
+            <div class="flex items-start gap-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:bg-white/10 transition-all duration-300">
+                <div class="flex-shrink-0">
+                    <i class="bi bi-check-circle-fill text-2xl text-green-400"></i>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-2">Multiple AI Models</h4>
+                    <p class="text-gray-400">Support for Google Gemini and OpenAI with automatic fallback and rotation</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start gap-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:bg-white/10 transition-all duration-300">
+                <div class="flex-shrink-0">
+                    <i class="bi bi-check-circle-fill text-2xl text-green-400"></i>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-2">Bulk Generation</h4>
+                    <p class="text-gray-400">Create multiple articles in one batch with customizable settings</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start gap-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:bg-white/10 transition-all duration-300">
+                <div class="flex-shrink-0">
+                    <i class="bi bi-check-circle-fill text-2xl text-green-400"></i>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-2">Custom Word Count</h4>
+                    <p class="text-gray-400">Flexible article length options from 500 to 4000+ words</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start gap-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:bg-white/10 transition-all duration-300">
+                <div class="flex-shrink-0">
+                    <i class="bi bi-check-circle-fill text-2xl text-green-400"></i>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-2">File Upload</h4>
+                    <p class="text-gray-400">Import keywords from Excel/CSV files for easy bulk processing</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start gap-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:bg-white/10 transition-all duration-300">
+                <div class="flex-shrink-0">
+                    <i class="bi bi-check-circle-fill text-2xl text-green-400"></i>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-2">Smart Scheduling</h4>
+                    <p class="text-gray-400">Schedule posts with custom intervals and automatic timing</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start gap-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:bg-white/10 transition-all duration-300">
+                <div class="flex-shrink-0">
+                    <i class="bi bi-check-circle-fill text-2xl text-green-400"></i>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-2">Product Filtering</h4>
+                    <p class="text-gray-400">Automatic high-quality product selection and filtering</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start gap-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:bg-white/10 transition-all duration-300">
+                <div class="flex-shrink-0">
+                    <i class="bi bi-check-circle-fill text-2xl text-green-400"></i>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-2">History Tracking</h4>
+                    <p class="text-gray-400">Keep track of all generated articles with detailed logs</p>
+                </div>
+            </div>
+            
+            <div class="flex items-start gap-4 bg-white/5 backdrop-blur-sm border border-white/10 rounded-xl p-6 hover:bg-white/10 transition-all duration-300">
+                <div class="flex-shrink-0">
+                    <i class="bi bi-check-circle-fill text-2xl text-green-400"></i>
+                </div>
+                <div>
+                    <h4 class="text-lg font-bold text-white mb-2">Real-time Progress</h4>
+                    <p class="text-gray-400">Live generation status updates with WebSocket technology</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CTA Section -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-24">
+        <div class="relative bg-gradient-to-r from-blue-600 to-purple-600 rounded-3xl p-12 md:p-16 overflow-hidden">
+            <div class="absolute inset-0 bg-black/20"></div>
+            <div class="relative text-center">
+                <h2 class="text-4xl md:text-5xl font-bold text-white mb-6">
+                    Ready to Start Creating?
+                </h2>
+                <p class="text-xl text-gray-200 mb-8 max-w-2xl mx-auto">
+                    Join thousands of affiliate marketers using AI to create engaging product roundups, info articles, QA articles, comparisons, buying guides, and product reviews.
+                </p>
+                <a href="{{ url_for('product_roundup_page') }}" class="inline-flex items-center justify-center px-10 py-5 text-xl font-bold text-blue-600 bg-white rounded-xl hover:bg-gray-100 transition-all duration-300 transform hover:scale-105 shadow-2xl">
+                    <span class="flex items-center gap-3">
+                        <i class="bi bi-rocket-takeoff-fill"></i>
+                        Get Started Now
+                    </span>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+@keyframes blob {
+    0%, 100% {
+        transform: translate(0, 0) scale(1);
+    }
+    33% {
+        transform: translate(30px, -50px) scale(1.1);
+    }
+    66% {
+        transform: translate(-20px, 20px) scale(0.9);
+    }
+}
+
+.animate-blob {
+    animation: blob 7s infinite;
+}
+
+.animation-delay-2000 {
+    animation-delay: 2s;
+}
+
+.animation-delay-4000 {
+    animation-delay: 4s;
+}
+</style>
+{% endblock %}
+

@@ -1,0 +1,329 @@
+{% extends 'base.html' %}
+
+{% block title %}Product Comparison Generator - Ez Writer{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <!-- Page Header -->
+        <div class="mb-8">
+            <h1 class="text-4xl font-bold text-white flex items-center gap-3">
+                <i class="bi bi-arrow-left-right text-green-400"></i>
+                Product Comparison Generator
+            </h1>
+            <p class="text-gray-400 mt-2">Generate detailed head-to-head product comparisons with AI</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Left Column: ASIN Pairs Input -->
+            <div class="space-y-6">
+                <!-- ASIN Pairs Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="bi bi-upc-scan text-2xl text-green-400"></i>
+                        <h2 class="text-xl font-bold text-white">ASIN Pairs</h2>
+                    </div>
+
+                    <!-- Method Toggle -->
+                    <div class="mb-6">
+                        <label class="block text-sm font-medium text-gray-300 mb-3">Add ASIN Pairs Method</label>
+                        <div class="flex gap-3">
+                            <input type="radio" class="hidden" name="asinMethod" id="manualAsins" value="manual" checked>
+                            <label for="manualAsins" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl cursor-pointer transition-all duration-200 bg-green-600 text-white font-medium">
+                                <i class="bi bi-pencil-square"></i>
+                                Manual Entry
+                            </label>
+                            <input type="radio" class="hidden" name="asinMethod" id="fileAsins" value="file">
+                            <label for="fileAsins" class="flex-1 flex items-center justify-center gap-2 px-4 py-3 rounded-xl cursor-pointer transition-all duration-200 bg-white/5 hover:bg-white/10 text-gray-300 font-medium border border-white/10">
+                                <i class="bi bi-file-earmark-excel"></i>
+                                Upload File
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Manual Entry Section -->
+                    <div id="manual-asins-section">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">ASIN Pairs (one per line: ASIN1, ASIN2, Category)</label>
+                        <textarea id="asin-pairs" rows="8" 
+                                  class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent resize-none"
+                                  placeholder="B08N5WRWNW, B07ZPKBL9V, Product Comparison&#10;B09G9FPHY6, B0BZXMXTT2, Gaming&#10;B0D1XD1ZV6, B07XM3YWF5"></textarea>
+                        <p class="text-xs text-gray-400 mt-2">Format: <code class="text-green-400">ASIN1, ASIN2, Category</code> (category is optional, defaults to "Product Comparison")</p>
+                    </div>
+
+                    <!-- File Upload Section -->
+                    <div id="file-asins-section" style="display: none;">
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Upload Excel/CSV File</label>
+                        <input type="file" id="file-upload" accept=".xlsx,.xls,.csv"
+                               class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-green-600 file:text-white hover:file:bg-green-700 file:cursor-pointer">
+                        <p class="text-xs text-gray-400 mt-2">
+                            <strong>Excel/CSV Format:</strong><br>
+                            Column 1: ASIN1 | Column 2: ASIN2 | Column 3: Category (optional)<br>
+                            Example: <code class="text-green-400">B08N5WRWNW, B07ZPKBL9V, Product Comparison</code>
+                        </p>
+                        <div id="file-preview" class="hidden mt-4 p-4 bg-green-500/10 border border-green-500/20 rounded-xl">
+                            <div class="flex items-center gap-2 mb-2">
+                                <i class="bi bi-file-earmark-check text-green-400"></i>
+                                <strong class="text-white">File loaded:</strong> <span id="file-name" class="text-gray-300"></span>
+                            </div>
+                            <div class="flex items-center gap-2 mb-4">
+                                <i class="bi bi-list-ul text-green-400"></i>
+                                <strong class="text-white">ASIN pairs found:</strong> <span id="file-count" class="text-gray-300">0</span>
+                            </div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Loaded ASIN Pairs (editable)</label>
+                            <textarea id="file-asins-text" rows="8"
+                                      class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-green-500 resize-none"
+                                      placeholder="ASIN pairs will appear here..."></textarea>
+                            <p class="text-xs text-gray-400 mt-2">You can edit these ASIN pairs before starting generation</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Configuration -->
+            <div class="space-y-6">
+                <!-- Article Settings Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="bi bi-sliders text-2xl text-green-400"></i>
+                        <h2 class="text-xl font-bold text-white">Article Settings</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Word Count -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Article Word Count</label>
+                            <select id="word-count" class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="800-1000">800-1000 words</option>
+                                <option value="1000-1200">1000-1200 words</option>
+                                <option value="1500-2000" selected>1500-2000 words</option>
+                                <option value="2000-2500">2000-2500 words</option>
+                                <option value="2500-3000">2500-3000 words</option>
+                                <option value="3000-3500">3000-3500 words</option>
+                            </select>
+                            <p class="text-xs text-gray-400 mt-2">Target length for AI-generated comparisons</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Publishing Options Card -->
+                <div class="bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+                    <div class="flex items-center gap-2 mb-6">
+                        <i class="bi bi-gear text-2xl text-green-400"></i>
+                        <h2 class="text-xl font-bold text-white">Publishing Options</h2>
+                    </div>
+
+                    <div class="space-y-4">
+                        <!-- Post Status -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Post Status</label>
+                            <select id="post-status" class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                                <option value="draft">Draft</option>
+                                <option value="publish">Publish Immediately</option>
+                                <option value="future">Schedule Posts</option>
+                            </select>
+                        </div>
+
+                        <div class="schedule-options hidden space-y-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Start Date</label>
+                                <input type="date" id="schedule-date" 
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Time</label>
+                                <input type="time" id="schedule-time" value="10:00"
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            </div>
+
+                            <div>
+                                <label class="block text-sm font-medium text-gray-300 mb-2">Posts per Day</label>
+                                <input type="number" id="posts-per-day" value="2" min="1" max="10"
+                                       class="w-full px-4 py-3 bg-slate-800 border border-white/10 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-green-500">
+                            </div>
+                        </div>
+
+                        <!-- Request Delay -->
+                        <div>
+                            <label class="block text-sm font-medium text-gray-300 mb-2">Request Delay (seconds)</label>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Min Delay</label>
+                                    <input type="number" id="delay-min" value="1.5" step="0.1" min="0" max="10"
+                                           class="w-full px-3 py-2 bg-slate-800 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500 text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-xs text-gray-400 mb-1">Max Delay</label>
+                                    <input type="number" id="delay-max" value="3" step="0.1" min="0" max="10"
+                                           class="w-full px-3 py-2 bg-slate-800 border border-white/10 rounded-lg text-white focus:outline-none focus:ring-2 focus:ring-green-500 text-sm">
+                                </div>
+                            </div>
+                            <p class="text-xs text-gray-400 mt-2">Delay between WordPress API requests to avoid rate limiting</p>
+                        </div>
+
+                        <div class="pt-4">
+                            <button type="button" id="start-btn"
+                                    class="w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2">
+                                <i class="bi bi-play-circle-fill text-2xl"></i>
+                                Start Generation
+                            </button>
+                            
+                            <button type="button" id="stop-btn"
+                                    class="hidden w-full bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-6 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2">
+                                <i class="bi bi-stop-circle-fill text-2xl"></i>
+                                Stop Generation
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Progress Section -->
+        <div id="progress-section" class="hidden mt-8 bg-white/5 backdrop-blur-lg border border-white/10 rounded-2xl p-6">
+            <div class="mb-6">
+                <div class="flex justify-between items-center mb-2">
+                    <span class="text-sm font-medium text-gray-300">Generation Progress</span>
+                    <span id="progress-text" class="text-sm font-bold text-green-400">0%</span>
+                </div>
+                <div class="w-full bg-slate-700 rounded-full h-3">
+                    <div id="progress-bar" 
+                         class="bg-gradient-to-r from-green-500 to-emerald-500 h-3 rounded-full transition-all duration-300"
+                         style="width: 0%"></div>
+                </div>
+                <div class="mt-2 text-sm text-gray-400">
+                    <span id="current-article">0</span> / <span id="total-articles">0</span> comparisons completed
+                </div>
+            </div>
+
+            <!-- Logs -->
+            <div>
+                <div class="flex items-center gap-2 mb-3">
+                    <i class="bi bi-terminal text-green-400"></i>
+                    <h3 class="text-sm font-bold text-white">Generation Logs</h3>
+                </div>
+                <div class="bg-slate-900 rounded-xl p-4 max-h-96 overflow-y-auto font-mono text-sm border border-white/10">
+                    <div id="logs" class="text-green-400 space-y-1"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Info Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
+            <div class="bg-gradient-to-br from-blue-500/10 to-blue-600/10 backdrop-blur-lg border border-blue-500/20 rounded-2xl p-6">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="bi bi-lightbulb-fill text-2xl text-blue-400"></i>
+                    <h3 class="text-lg font-bold text-white">How It Works</h3>
+                </div>
+                <ul class="text-sm text-gray-300 space-y-2">
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-blue-400 mt-0.5"></i>
+                        <span>Enter two ASINs separated by comma (with optional category)</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-blue-400 mt-0.5"></i>
+                        <span>Scrapes both products from Amazon automatically</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-blue-400 mt-0.5"></i>
+                        <span>Generates SEO-optimized comparison title with AI</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-blue-400 mt-0.5"></i>
+                        <span>Creates detailed comparison with FAQs and verdict</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-blue-400 mt-0.5"></i>
+                        <span>Assigns to category (defaults to "Product Comparison")</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-blue-400 mt-0.5"></i>
+                        <span>Includes affiliate links & product images</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-blue-400 mt-0.5"></i>
+                        <span>Posts directly to your WordPress site</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="bg-gradient-to-br from-green-500/10 to-emerald-600/10 backdrop-blur-lg border border-green-500/20 rounded-2xl p-6">
+                <div class="flex items-center gap-2 mb-4">
+                    <i class="bi bi-star-fill text-2xl text-green-400"></i>
+                    <h3 class="text-lg font-bold text-white">Features Included</h3>
+                </div>
+                <ul class="text-sm text-gray-300 space-y-2">
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-green-400 mt-0.5"></i>
+                        <span>Quick comparison table with key features</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-green-400 mt-0.5"></i>
+                        <span>In-depth analysis for each product</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-green-400 mt-0.5"></i>
+                        <span>Comprehensive pros & cons breakdown</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-green-400 mt-0.5"></i>
+                        <span>Head-to-head comparison on multiple aspects</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-green-400 mt-0.5"></i>
+                        <span>5-7 relevant FAQs with detailed answers</span>
+                    </li>
+                    <li class="flex items-start gap-2">
+                        <i class="bi bi-check-circle-fill text-green-400 mt-0.5"></i>
+                        <span>Final verdict with clear recommendation</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Activation Warning Modal -->
+<div id="activationWarningModal" class="hidden fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+    <div class="bg-slate-800 rounded-2xl shadow-2xl max-w-md w-full border border-slate-700 transform transition-all">
+        <div class="p-6">
+            <div class="flex items-center gap-3 mb-6">
+                <div class="flex items-center justify-center w-14 h-14 bg-gradient-to-r from-orange-500 to-red-600 rounded-xl shadow-lg">
+                    <i class="bi bi-exclamation-triangle-fill text-white text-2xl"></i>
+                </div>
+                <div>
+                    <h3 class="text-xl font-bold text-white">Activation Required</h3>
+                    <p class="text-gray-400 text-sm">Please activate to continue</p>
+                </div>
+            </div>
+            
+            <div class="mb-6">
+                <p class="text-gray-300 text-sm leading-relaxed">
+                    Ez Writer must be activated before you can start generating comparison articles. 
+                    Click the <span class="font-semibold text-green-400">Activate</span> button in the navigation menu to activate your copy.
+                </p>
+            </div>
+            
+            <div class="flex gap-3">
+                <button type="button" onclick="closeActivationWarning()" 
+                        class="flex-1 px-5 py-2.5 bg-slate-700 text-gray-300 rounded-lg hover:bg-slate-600 transition-colors duration-200 font-medium">
+                    Close
+                </button>
+                <button type="button" onclick="closeActivationWarning(); showActivationModal();" 
+                        class="flex-1 px-5 py-2.5 bg-gradient-to-r from-green-500 to-emerald-600 text-white rounded-lg hover:from-green-600 hover:to-emerald-700 transition-all duration-200 font-medium">
+                    <i class="bi bi-key-fill mr-2"></i>Activate Now
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/static/js/comparison.js"></script>
+
+<style>
+/* Schedule options visibility */
+.schedule-options.active {
+    display: block !important;
+}
+</style>
+{% endblock %}
